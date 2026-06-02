@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Уютный уголок - Кофейня с атмосферой тепла и гармонии</title>
+    <link rel="icon" type="image/x-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☕</text></svg>">
+    <meta name="description" content="Кофейня 'Уютный уголок' - место, где каждый глоток кофе дарит тепло, а атмосфера наполняет спокойствием и гармонией.">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+  <!-- Firebase Scripts - должны быть ПЕРВЫМИ в head -->
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-analytics-compat.js"></script>
+
+<!-- Затем ваш firebase-config.js -->
+<script src="firebase-config.js"></script>
+
+<!-- Потом основной script.js -->
+<script src="script.js"></script>
+</head>
+<body>
+    <!-- Preloader -->
+    <div id="preloader">
+        <div class="loader"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="navigation">
+        <div class="nav-logo">
+            <span class="logo-image">☕ Уютный уголок</span>
+        </div>
+        <div class="nav-links">
+            <button class="nav-link active" data-page="home"><i class="fas fa-home"></i> Главная</button>
+            <button class="nav-link" data-page="menu"><i class="fas fa-coffee"></i> Меню</button>
+            <button class="nav-link" data-page="about"><i class="fas fa-info-circle"></i> О нас</button>
+            <button class="nav-link" data-page="promotions"><i class="fas fa-percent"></i> Акции</button>
+            <button class="nav-link" data-page="booking"><i class="fas fa-calendar-alt"></i> Бронирование</button>
+            <button class="nav-link" data-page="contact"><i class="fas fa-phone-alt"></i> Контакты</button>
+            <div class="nav-divider"></div>
+            <button class="nav-link" data-page="profile" id="profile-link" style="display:none;"><i class="fas fa-user"></i> Профиль</button>
+            <button class="nav-link" data-page="admin" id="admin-link" style="display:none;"><i class="fas fa-cog"></i> Админ</button>
+            <button class="nav-link" data-page="login" id="login-link"><i class="fas fa-sign-in-alt"></i> Вход</button>
+        </div>
+        <div class="user-profile" id="user-profile" style="display:none;">
+            <div class="user-avatar"><i class="fas fa-user"></i></div>
+            <div class="user-info">
+                <span class="user-name" id="user-email"></span>
+                <span class="user-role" id="user-role"></span>
+            </div>
+        </div>
+        <button class="cart-button" id="cart-button">
+            <i class="fas fa-shopping-cart"></i>
+            <span class="cart-count" id="cart-count">0</span>
+        </button>
+        <button class="menu-toggle" id="menu-toggle"><i class="fas fa-bars"></i></button>
+    </nav>
+
+    <!-- HOME PAGE -->
+    <section id="home" class="page active">
+        <div class="hero-section">
+            <div class="hero-content">
+                <h1 class="hero-title">Уютный уголок</h1>
+                <p class="hero-subtitle">Место, где каждый глоток кофе дарит тепло, а атмосфера наполняет спокойствием и гармонией.</p>
+                <div class="hero-buttons">
+                    <button class="hero-button" data-page="about"><i class="fas fa-book-open"></i> Узнать нашу историю</button>
+                    <button class="hero-button secondary" data-page="booking"><i class="fas fa-utensils"></i> Забронировать столик</button>
+                </div>
+                <div class="coffee-counter"><i class="fas fa-mug-hot"></i> Выпито более <span id="total-coffee">12,547</span> чашек кофе</div>
+            </div>
+            <div class="hero-image">
+                <img src="image/ss.jpg" alt="Интерьер кофейни" onerror="this.src='https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=500'">
+            </div>
+        </div>
+        <div class="features-section">
+            <div class="features-container" id="popular-products"></div>
+        </div>
+    </section>
+
+    <!-- MENU PAGE -->
+    <section id="menu" class="page">
+        <div class="menu-container">
+            <h1 class="menu-title"><i class="fas fa-utensils"></i> Наше меню</h1>
+            <div class="catalog-tools">
+                <div class="search-box">
+                    <input type="text" id="search-input" placeholder="Поиск в меню...">
+                    <i class="fas fa-search"></i>
+                </div>
+                <div class="filter-buttons">
+                    <button class="filter-btn active" data-category="all">Все</button>
+                    <button class="filter-btn" data-category="coffee">Кофе</button>
+                    <button class="filter-btn" data-category="tea">Чай</button>
+                    <button class="filter-btn" data-category="breakfast">Завтраки</button>
+                    <button class="filter-btn" data-category="dessert">Десерты</button>
+                </div>
+            </div>
+            <div class="menu-items" id="menu-items"></div>
+        </div>
+    </section>
+
+    <!-- ABOUT PAGE -->
+    <section id="about" class="page">
+        <div class="about-container">
+            <h1 class="about-title"><i class="fas fa-history"></i> Наша история</h1>
+            <div class="about-content">
+                <div class="about-text">
+                    <h2>«Уютный уголок» — это не просто кофейня, это философия</h2>
+                    <p>Мы создали место, где время замедляется, а повседневные заботы отступают на второй план.</p>
+                    <p>Наша команда — это настоящие энтузиасты, которые знают о кофе всё.</p>
+                    <div class="about-history">
+                        <h3>Наше наследие</h3>
+                        <p>Основанная в 2026 году семьей бариста, наша кофейня выросла из маленькой лавки в любимое место горожан.</p>
+                    </div>
+                </div>
+                <div class="about-image">
+                    <img src="image/about-interior.jpg" alt="Интерьер кофейни" onerror="this.src='gg.jpg'">
+                </div>
+            </div>
+            <div class="about-info">
+                <h2>Почему выбирают нас</h2>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <h3><i class="fas fa-clock"></i> Часы работы</h3>
+                        <p>Пн-Пт: 8:00 - 22:00</p>
+                        <p>Сб-Вс: 9:00 - 23:00</p>
+                    </div>
+                    <div class="info-item">
+                        <h3><i class="fas fa-store"></i> Пространство</h3>
+                        <p>До 30 гостей</p>
+                        <p>VIP-зона на 6 персон</p>
+                        <p>Летняя веранда</p>
+                    </div>
+                    <div class="info-item">
+                        <h3><i class="fas fa-concierge-bell"></i> Услуги</h3>
+                        <p><i class="fas fa-wifi"></i> Wi-Fi высокой скорости</p>
+                        <p><i class="fas fa-truck"></i> Доставка от 500₽</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PROMOTIONS PAGE -->
+    <section id="promotions" class="page">
+        <div class="promotions-container">
+            <h1 class="promotions-title"><i class="fas fa-percent"></i> Специальные предложения</h1>
+            <div class="promotions-grid">
+                <div class="promotion-card">
+                    <img src="image/promo-morning.jpg" class="promotion-img" onerror="this.src='оо.jpeg'">
+                    <h2><i class="fas fa-sun"></i> УТРЕННИЙ КОФЕ</h2>
+                    <p>8:00-11:00</p>
+                    <p>Скидка 30% на весь кофе в утренние часы</p>
+                </div>
+                <div class="promotion-card">
+                    <img src="image/promo-evening.jpg" class="promotion-img" onerror="this.src='uu.jpeg'">
+                    <h2><i class="fas fa-moon"></i> ВЕЧЕРНИЙ УЮТ</h2>
+                    <p>18:00-22:00</p>
+                    <p>Чай в подарок к любому десерту</p>
+                </div>
+                <div class="promotion-card">
+                    <img src="image/promo-happy.jpg" class="promotion-img" onerror="this.src='kk.jpg'">
+                    <h2><i class="fas fa-clock"></i> СЧАСТЛИВЫЕ ЧАСЫ</h2>
+                    <p>14:00-16:00</p>
+                    <p>Кофе и десерты со скидкой 20%</p>
+                </div>
+                <div class="promotion-card">
+                    <img src="image/promo-birthday.jpg" class="promotion-img" onerror="this.src='Cake.jpg'">
+                    <h2><i class="fas fa-birthday-cake"></i> ДЕНЬ РОЖДЕНИЯ</h2>
+                    <p>Десерт в подарок!</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- BOOKING PAGE -->
+    <section id="booking" class="page">
+        <div class="booking-container">
+            <div class="booking-header">
+                <h1 class="booking-title"><i class="fas fa-calendar-alt"></i> Забронировать столик</h1>
+                <p>Забронируйте уютный столик заранее</p>
+            </div>
+            <div class="booking-content">
+                <div class="booking-info">
+                    <div class="booking-features">
+                        <div class="booking-feature">
+                            <div class="feature-icon"><i class="fas fa-glass-cheers"></i></div>
+                            <div>
+                                <h3>Особые случаи</h3>
+                                <p>День рождения, свидание — создадим особую атмосферу</p>
+                            </div>
+                        </div>
+                        <div class="booking-feature">
+                            <div class="feature-icon"><i class="fas fa-crown"></i></div>
+                            <div>
+                                <h3>VIP-столики</h3>
+                                <p>Уютные VIP-зоны с повышенным комфортом</p>
+                            </div>
+                        </div>
+                        <div class="booking-feature">
+                            <div class="feature-icon"><i class="fas fa-check-circle"></i></div>
+                            <div>
+                                <h3>Гарантированное место</h3>
+                                <p>Ваш столик будет ждать вас</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="booking-image">
+                        <img src="image/booking-table.jpg" onerror="this.src='hh.jpg'">
+                    </div>
+                </div>
+                <div class="booking-stats">
+                    <div class="stat-item">
+                        <div class="stat-number">95%</div>
+                        <div>гостей бронируют заранее</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">30+</div>
+                        <div>столиков</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">15 мин</div>
+                        <div>онлайн-бронирование</div>
+                    </div>
+                </div>
+                <div class="booking-cta">
+                    <button class="booking-cta-button" id="show-booking-modal-btn"><i class="fas fa-utensils"></i> Забронировать онлайн</button>
+                    <p style="margin-top: 15px;"><i class="fas fa-phone-alt"></i> Или позвоните: <strong>+7 (977) 459-25-28</strong></p>
+                </div>
+            </div>
+            <div class="booking-faq">
+                <h2>Часто задаваемые вопросы</h2>
+                <div class="faq-items">
+                    <div class="faq-item">
+                        <h3>Как забронировать?</h3>
+                        <p>Онлайн или по телефону</p>
+                    </div>
+                    <div class="faq-item">
+                        <h3>Нужна предоплата?</h3>
+                        <p>Нет, бронирование бесплатно</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CONTACT PAGE -->
+    <section id="contact" class="page">
+        <div class="contact-container">
+            <h1 class="contact-title"><i class="fas fa-address-book"></i> Наши контакты</h1>
+            <div class="contact-grid">
+                <div class="contact-card">
+                    <h2><i class="fas fa-map-marker-alt"></i> Адрес</h2>
+                    <p>ул. Пушкина, 15, Москва</p>
+                    <p>Метро: Пушкинская</p>
+                </div>
+                <div class="contact-card">
+                    <h2><i class="fas fa-clock"></i> Часы работы</h2>
+                    <p>Пн-Пт: 8:00 - 22:00</p>
+                    <p>Сб-Вс: 9:00 - 23:00</p>
+                </div>
+                <div class="contact-card">
+                    <h2><i class="fas fa-phone-alt"></i> Телефоны</h2>
+                    <p>+7 (977) 459-25-27</p>
+                    <p>Заказ столиков: +7 (977) 459-25-28</p>
+                </div>
+                <div class="contact-card">
+                    <h2><i class="fas fa-envelope"></i> Email</h2>
+                    <p>info@uyutniy-ugolok.ru</p>
+                </div>
+            </div>
+            <div class="contact-map">
+                <h2>Мы на карте</h2>
+                <div class="map-real">
+                    <iframe src="https://yandex.ru/map-widget/v1/?um=constructor%3A6cac6d3b0f0f2a8d1c9a1b5e5f9c7d3a&amp;source=constructor" width="100%" height="400" frameborder="0" loading="lazy"></iframe>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PROFILE PAGE -->
+    <section id="profile" class="page">
+        <div class="profile-container">
+            <div class="profile-sidebar">
+                <div class="profile-avatar"><i class="fas fa-user-circle"></i></div>
+                <div class="profile-info">
+                    <h3 id="profile-name"></h3>
+                    <p id="profile-email"></p>
+                    <p id="profile-role"></p>
+                    <button class="btn-primary" id="profile-logout" style="margin-top:20px;"><i class="fas fa-sign-out-alt"></i> Выйти</button>
+                </div>
+            </div>
+            <div class="profile-content">
+                <h2><i class="fas fa-shopping-bag"></i> Мои заказы</h2>
+                <div id="profile-orders"></div>
+                <h2 style="margin-top:40px;"><i class="fas fa-calendar-check"></i> Мои бронирования</h2>
+                <div id="profile-bookings"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ADMIN PAGE -->
+    <section id="admin" class="page">
+        <div class="admin-panel">
+            <div class="admin-user-info">
+                <span id="admin-user-email"></span>
+                <button class="btn-primary" id="admin-logout-btn"><i class="fas fa-sign-out-alt"></i> Выйти</button>
+            </div>
+            <div class="admin-nav">
+                <button class="admin-nav-btn active" data-tab="stats"><i class="fas fa-chart-bar"></i> Статистика</button>
+                <button class="admin-nav-btn" data-tab="products"><i class="fas fa-coffee"></i> Меню</button>
+                <button class="admin-nav-btn" data-tab="orders"><i class="fas fa-shopping-cart"></i> Заказы</button>
+                <button class="admin-nav-btn" data-tab="bookings"><i class="fas fa-calendar-alt"></i> Бронирования</button>
+                <button class="admin-nav-btn" data-tab="users"><i class="fas fa-users"></i> Пользователи</button>
+            </div>
+            <div class="admin-content">
+                <div class="admin-tab active" id="stats-tab">
+                    <h2>Статистика</h2>
+                    <div class="stats-grid">
+                        <div class="stat-card"><div class="stat-icon"><i class="fas fa-shopping-cart"></i></div><div><h3 id="total-orders">0</h3><p>Всего заказов</p></div></div>
+                        <div class="stat-card"><div class="stat-icon"><i class="fas fa-ruble-sign"></i></div><div><h3 id="total-revenue">0 ₽</h3><p>Выручка</p></div></div>
+                        <div class="stat-card"><div class="stat-icon"><i class="fas fa-coffee"></i></div><div><h3 id="total-products">0</h3><p>Позиций в меню</p></div></div>
+                        <div class="stat-card"><div class="stat-icon"><i class="fas fa-clock"></i></div><div><h3 id="pending-orders">0</h3><p>Новых заказов</p></div></div>
+                        <div class="stat-card"><div class="stat-icon"><i class="fas fa-calendar-alt"></i></div><div><h3 id="today-bookings">0</h3><p>Броней сегодня</p></div></div>
+                    </div>
+                    <div class="recent-orders"><h3>Последние заказы</h3><div id="recent-orders"></div></div>
+                </div>
+                <div class="admin-tab" id="products-tab">
+                    <div class="admin-header" style="display:flex; justify-content:space-between; margin-bottom:20px;">
+                        <h2>Управление меню</h2>
+                        <button class="btn-primary" id="add-product-btn"><i class="fas fa-plus"></i> Добавить</button>
+                    </div>
+                    <div id="admin-products"></div>
+                </div>
+                <div class="admin-tab" id="orders-tab">
+                    <h2>Все заказы</h2>
+                    <select id="order-filter" style="margin-bottom:20px; padding:8px;">
+                        <option value="all">Все</option>
+                        <option value="new">Новые</option>
+                        <option value="processing">В обработке</option>
+                        <option value="completed">Завершённые</option>
+                        <option value="cancelled">Отменённые</option>
+                    </select>
+                    <div id="all-orders"></div>
+                </div>
+                <div class="admin-tab" id="bookings-tab">
+                    <h2>Бронирования</h2>
+                    <select id="booking-filter" style="margin-bottom:20px; padding:8px;">
+                        <option value="all">Все</option>
+                        <option value="today">Сегодня</option>
+                        <option value="tomorrow">Завтра</option>
+                        <option value="week">Неделя</option>
+                    </select>
+                    <div id="all-bookings"></div>
+                </div>
+                <div class="admin-tab" id="users-tab">
+                    <h2>Пользователи</h2>
+                    <div id="admin-users"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- LOGIN PAGE -->
+    <section id="login" class="page">
+        <div class="auth-container">
+            <div class="auth-card">
+                <h2><i class="fas fa-sign-in-alt"></i> Вход</h2>
+                <div id="login-form">
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="login-email" placeholder="example@mail.ru">
+                    </div>
+                    <div class="form-group">
+                        <label>Пароль</label>
+                        <input type="password" id="login-password" placeholder="******">
+                    </div>
+                    <button class="btn-primary" id="login-btn" style="width:100%;">Войти</button>
+                    <div class="auth-switch">
+                        <p>Нет аккаунта? <a href="#" id="switch-to-register">Регистрация</a></p>
+                    </div>
+                </div>
+                <div id="register-form" style="display:none;">
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="register-email">
+                    </div>
+                    <div class="form-group">
+                        <label>Пароль (мин. 6)</label>
+                        <input type="password" id="register-password">
+                    </div>
+                    <div class="form-group">
+                        <label>Имя</label>
+                        <input type="text" id="register-name">
+                    </div>
+                    <div class="form-group">
+                        <label>Телефон</label>
+                        <input type="tel" id="register-phone">
+                    </div>
+                    <button class="btn-primary" id="register-btn" style="width:100%;">Зарегистрироваться</button>
+                    <div class="auth-switch">
+                        <p>Уже есть аккаунт? <a href="#" id="switch-to-login">Войти</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3><i class="fas fa-coffee"></i> Уютный уголок</h3>
+                <p>Кофейня с атмосферой тепла с 2026 года</p>
+            </div>
+            <div class="footer-section">
+                <h3>Информация</h3>
+                <a href="#" data-page="about">О нас</a>
+                <a href="#" data-page="menu">Меню</a>
+                <a href="#" data-page="booking">Бронирование</a>
+            </div>
+            <div class="footer-section">
+                <h3>Контакты</h3>
+                <p>ул. Пушкина, 15, Москва</p>
+                <p>+7 (977) 459-25-27</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>©<span id="current-year">2026</span> "Уютный уголок"</p>
+        </div>
+    </footer>
+
+    <!-- MODALS -->
+    <div id="product-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Детали товара</h2>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="product-details">
+                    <img id="product-image" style="width:100%; border-radius:12px;">
+                    <div>
+                        <h3 id="product-name"></h3>
+                        <div class="price" id="product-price"></div>
+                        <p id="product-description"></p>
+                        <div class="quantity-controls">
+                            <button class="quantity-btn minus" id="quantity-minus">-</button>
+                            <span id="quantity-value" style="font-size:24px; min-width:50px; text-align:center;">1</span>
+                            <button class="quantity-btn plus" id="quantity-plus">+</button>
+                        </div>
+                        <button class="btn-primary" id="add-to-cart-btn" style="width:100%;"><i class="fas fa-cart-plus"></i> В корзину</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="cart-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Корзина</h2>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="cart-items"></div>
+                <div class="cart-total">
+                    <span>Итого:</span>
+                    <span id="cart-total"></span>
+                </div>
+                <div class="checkout-buttons">
+                    <button class="clear-cart" id="clear-cart-btn" style="background:#e74c3c; color:white; padding:12px; border:none; border-radius:10px; cursor:pointer;">Очистить</button>
+                    <button class="checkout-btn" id="checkout-btn" style="background:linear-gradient(135deg,var(--accent-gold),var(--primary-accent)); color:white; padding:12px; border:none; border-radius:10px; cursor:pointer;">Оформить</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="checkout-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Оформление заказа</h2>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="checkout-form">
+                    <div class="form-group">
+                        <label>Имя</label>
+                        <input type="text" id="order-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Телефон</label>
+                        <input type="tel" id="order-phone" required>
+                    </div>
+                    <div class="delivery-options">
+                        <div class="delivery-option selected" data-type="pickup">
+                            <h4>Самовывоз</h4>
+                            <p>Бесплатно</p>
+                        </div>
+                        <div class="delivery-option" data-type="delivery">
+                            <h4>Доставка</h4>
+                            <p>200₽</p>
+                        </div>
+                    </div>
+                    <div id="address-field" style="display:none;">
+                        <div class="form-group">
+                            <label>Адрес</label>
+                            <input type="text" id="order-address">
+                        </div>
+                    </div>
+                    <div class="order-summary">
+                        <div id="checkout-items"></div>
+                        <div class="order-total final"><strong>Итого:</strong> <span id="checkout-total"></span></div>
+                    </div>
+                    <div class="form-buttons">
+                        <button type="button" class="cancel-btn" id="cancel-checkout">Отмена</button>
+                        <button type="submit" class="submit-btn">Подтвердить</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="booking-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Бронирование столика</h2>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="booking-form">
+                    <div class="form-group">
+                        <label>Имя</label>
+                        <input type="text" id="booking-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Телефон</label>
+                        <input type="tel" id="booking-phone" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Дата</label>
+                        <input type="date" id="booking-date" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Время</label>
+                        <div id="time-slots" class="time-slots"></div>
+                    </div>
+                    <div class="form-group">
+                        <label>Гости</label>
+                        <select id="booking-guests">
+                            <option value="1">1</option>
+                            <option value="2" selected>2</option>
+                            <option value="3">3</option>
+                            <option value="4">4</option>
+                            <option value="5">5</option>
+                            <option value="6">6</option>
+                        </select>
+                    </div>
+                    <div class="table-selection">
+                        <label>Столик</label>
+                        <div id="tables-grid" class="tables-grid"></div>
+                    </div>
+                    <div class="form-buttons">
+                        <button type="button" class="cancel-btn" id="cancel-booking">Отмена</button>
+                        <button type="submit" class="submit-btn">Забронировать</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="product-admin-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modal-title">Добавить позицию</h2>
+                <button class="modal-close" id="close-product-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="product-form">
+                    <div class="form-group">
+                        <label>Название</label>
+                        <input type="text" id="modal-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Цена (₽)</label>
+                        <input type="number" id="modal-price" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Описание</label>
+                        <textarea id="modal-description"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Категория</label>
+                        <select id="modal-category">
+                            <option value="coffee">Кофе</option>
+                            <option value="tea">Чай</option>
+                            <option value="breakfast">Завтраки</option>
+                            <option value="dessert">Десерты</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Изображение (URL)</label>
+                        <input type="text" id="modal-image" placeholder="https://...">
+                    </div>
+                    <div class="form-group">
+                        <label><input type="checkbox" id="modal-popular"> Популярное</label>
+                    </div>
+                    <div class="form-buttons">
+                        <button type="button" class="cancel-btn" id="cancel-product">Отмена</button>
+                        <button type="submit" class="submit-btn">Сохранить</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="order-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Заказ #<span id="modal-order-number"></span></h2>
+                <button class="modal-close" id="close-order-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p><strong>Клиент:</strong> <span id="modal-customer-name"></span></p>
+                <p><strong>Телефон:</strong> <span id="modal-customer-phone"></span></p>
+                <div id="modal-order-items"></div>
+                <div><strong>Итого:</strong> <span id="modal-order-total"></span></div>
+                <div class="form-group" style="margin-top:20px;">
+                    <label>Статус</label>
+                    <select id="order-status">
+                        <option value="new">Новый</option>
+                        <option value="processing">В обработке</option>
+                        <option value="completed">Завершён</option>
+                        <option value="cancelled">Отменён</option>
+                    </select>
+                </div>
+                <button class="btn-primary" id="save-order-status" style="margin-top:15px;">Сохранить</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="confirmation-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="confirmation-title">Успешно!</h2>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="confirmation-message">
+                    <div class="confirmation-icon"><i class="fas fa-check-circle"></i></div>
+                    <p id="confirmation-text"></p>
+                    <button class="submit-btn" id="confirmation-ok-btn">Отлично!</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="notifications" id="notifications"></div>
+
+        <!-- Firebase Config -->
+    <script src="firebase-config.js"></script>
+    <!-- Main Script -->
+    <script src="script.js"></script>
+</body>
+</html>
