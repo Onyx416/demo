@@ -1,0 +1,22 @@
+{
+  "products": {
+    "1": {
+      "name": "Эспрессо Итальяно",
+      "price": 250,
+      "description": "Крепкий эспрессо из 100% арабики с насыщенным вкусом и плотной пенкой",
+      "category": "coffee",
+      "image": "https://images.unsplash.com/photo-1510591509098-f4fdc6d0ff04?w=300",
+      "isPopular": true,
+      "createdAt": "2024-01-15T10:30:00.000Z"
+    },
+    "2": {
+      "name": "Капучино Классико",
+      "price": 280,
+      "description": "Нежный капучино с высокой молочной пенкой и посыпкой из корицы",
+      "category": "coffee",
+      "image": "https://images.unsplash.com/photo-1572442388796-11668a67e53d?w=300",
+      "isPopular": true,
+      "createdAt": "2024-01-15T10:30:00.000Z"
+    }
+  }
+}
