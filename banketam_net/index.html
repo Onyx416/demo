@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Банкетам.Нет - Бронирование банкетных залов</title>
+    <link rel="icon" type="image/x-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍽️</text></svg>">
+    <meta name="description" content="Банкетам.Нет - информационная система для бронирования помещений для проведения банкетов: залы, рестораны, веранды.">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Firebase  -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-analytics-compat.js"></script>
+
+    <script src="firebase-config.js"></script>
+    <script src="script.js"></script>
+</head>
+<body>
+    <!-- Preloader -->
+    <div id="preloader">
+        <div class="loader"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="navigation">
+        <div class="nav-logo">
+            <span class="logo-image">Банкетам.Нет</span>
+        </div>
+        <div class="nav-links">
+            <button class="nav-link active" data-page="home">Главная</button>
+            <button class="nav-link" data-page="halls">Залы</button>
+            <button class="nav-link" data-page="about">О нас</button>
+            <button class="nav-link" data-page="promotions">Акции</button>
+            <button class="nav-link" data-page="booking">Бронирование</button>
+            <button class="nav-link" data-page="contact">Контакты</button>
+            <div class="nav-divider"></div>
+            <button class="nav-link" data-page="profile" id="profile-link" style="display:none;">Профиль</button>
+            <button class="nav-link" data-page="admin" id="admin-link" style="display:none;">Админ</button>
+            <button class="nav-link" data-page="login" id="login-link">Вход</button>
+        </div>
+        <div class="user-profile" id="user-profile" style="display:none;">
+            <div class="user-avatar"><i class="fas fa-user"></i></div>
+            <div class="user-info">
+                <span class="user-name" id="user-email"></span>
+                <span class="user-role" id="user-role"></span>
+            </div>
+        </div>
+        <button class="cart-button" id="cart-button">
+            <i class="fas fa-shopping-cart"></i>
+            <span class="cart-count" id="cart-count">0</span>
+        </button>
+        <button class="menu-toggle" id="menu-toggle"><i class="fas fa-bars"></i></button>
+    </nav>
+
+    <!-- Главная страница -->
+    <section id="home" class="page active">
+        <div class="hero-section">
+            <div class="hero-content">
+                <h1 class="hero-title">Банкетам.Нет</h1>
+                <p class="hero-subtitle">Идеальное место для вашего праздника. Залы, рестораны и веранды для банкетов любых масштабов.</p>
+                <div class="hero-buttons">
+                    <button class="hero-button" data-page="about">Узнать о нас</button>
+                    <button class="hero-button secondary" data-page="booking">Забронировать зал</button>
+                </div>
+                <div class="coffee-counter"><i class="fas fa-calendar-check"></i> Проведено более <span id="total-bookings">1,258</span> банкетов</div>
+            </div>
+            <div class="hero-image">
+                <div class="slider-container">
+                    <div class="slider">
+                        <div class="slide active">
+                            <img src="" alt="Банкетный зал">
+                        </div>
+                        <div class="slide">
+                            <img src="" alt="Ресторан">
+                        </div>
+                        <div class="slide">
+                            <img src="" alt="Летняя веранда">
+                        </div>
+                        <div class="slide">
+                            <img src="" alt="Закрытая веранда">
+                        </div>
+                        <button class="slider-btn prev" id="slider-prev"><i class="fas fa-chevron-left"></i></button>
+                        <button class="slider-btn next" id="slider-next"><i class="fas fa-chevron-right"></i></button>
+                    </div>
+                    <div class="slider-dots">
+                        <span class="dot active"></span>
+                        <span class="dot"></span>
+                        <span class="dot"></span>
+                        <span class="dot"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="features-section">
+            <div class="features-container" id="popular-halls"></div>
+        </div>
+    </section>
+
+    <!-- Залы -->
+    <section id="halls" class="page">
+        <div class="menu-container">
+            <h1 class="menu-title">Наши залы и помещения</h1>
+            <div class="catalog-tools">
+                <div class="search-box">
+                    <input type="text" id="search-input" placeholder="Поиск зала...">
+                    <i class="fas fa-search"></i>
+                </div>
+                <div class="filter-buttons">
+                    <button class="filter-btn active" data-category="all">Все</button>
+                    <button class="filter-btn" data-category="hall">Залы</button>
+                    <button class="filter-btn" data-category="restaurant">Рестораны</button>
+                    <button class="filter-btn" data-category="summer">Летние веранды</button>
+                    <button class="filter-btn" data-category="winter">Закрытые веранды</button>
+                </div>
+            </div>
+            <div class="menu-items" id="hall-items"></div>
+        </div>
+    </section>
+
+    <!-- О нас -->
+    <section id="about" class="page">
+        <div class="about-container">
+            <h1 class="about-title">О портале "Банкетам.Нет"</h1>
+            <div class="about-content">
+                <div class="about-text">
+                    <h2>Ваш идеальный праздник начинается здесь</h2>
+                    <p>"Банкетам.Нет" — это информационная система для организации банкетов и мероприятий любого уровня. Мы помогаем выбрать идеальное помещение: от уютных залов до роскошных ресторанов и веранд.</p>
+                    <p>Наша платформа создана, чтобы сделать процесс бронирования простым и удобным. Выбирайте зал, указывайте дату и способ оплаты — мы позаботимся об остальном.</p>
+                    <div class="about-history">
+                        <h3>Наша миссия</h3>
+                        <p>Сделать организацию праздников доступной и приятной, соединяя клиентов с лучшими площадками города.</p>
+                    </div>
+                </div>
+                <div class="about-image">
+                    <img src="https://images.unsplash.com/photo-1464366400600-7168b5b0b404?w=500" alt="Банкетный зал" onerror="this.src='image/about-hall.jpg'">
+                </div>
+            </div>
+            <div class="about-info">
+                <h2>Почему выбирают нас</h2>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <h3>Режим работы</h3>
+                        <p>Ежедневно: 9:00 - 23:00</p>
+                        <p>Бронирование 24/7</p>
+                    </div>
+                    <div class="info-item">
+                        <h3>Площадки</h3>
+                        <p>Более 30 залов</p>
+                        <p>VIP-залы до 100 гостей</p>
+                        <p>Открытые и закрытые веранды</p>
+                    </div>
+                    <div class="info-item">
+                        <h3>Услуги</h3>
+                        <p>Кейтеринг</p>
+                        <p>Доставка декора</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Акции -->
+    <section id="promotions" class="page">
+        <div class="promotions-container">
+            <h1 class="promotions-title">Специальные предложения</h1>
+            <div class="promotions-grid">
+                <div class="promotion-card">
+                    <img src="" class="promotion-img" onerror="this.src='image/promo-wedding.jpg'">
+                    <h2>Свадебный банкет</h2>
+                    <p>Скидка 15% на аренду зала при заказе от 30 гостей</p>
+                </div>
+                <div class="promotion-card">
+                    <img src="" class="promotion-img" onerror="this.src='image/promo-corporate.jpg'">
+                    <h2>Корпоратив</h2>
+                    <p>При аренде зала на новогодние праздники — кейтеринг в подарок</p>
+                </div>
+                <div class="promotion-card">
+                    <img src="" class="promotion-img" onerror="this.src='image/promo-veranda.jpg'">
+                    <h2>Летняя веранда</h2>
+                    <p>Аренда веранды со скидкой 20% в будние дни</p>
+                </div>
+                <div class="promotion-card">
+                    <img src="" class="promotion-img" onerror="this.src='image/promo-birthday.jpg'">
+                    <h2>День рождения</h2>
+                    <p>Десерт в подарок имениннику!</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Бронирование -->
+    <section id="booking" class="page">
+        <div class="booking-container">
+            <div class="booking-header">
+                <h1 class="booking-title">Забронировать зал</h1>
+                <p>Выберите помещение и дату для вашего мероприятия</p>
+            </div>
+            <div class="booking-content">
+                <div class="booking-info">
+                    <div class="booking-features">
+                        <div class="booking-feature">
+                            <div class="feature-icon"><i class="fas fa-glass-cheers"></i></div>
+                            <div>
+                                <h3>Особые случаи</h3>
+                                <p>Свадьба, юбилей, корпоратив — создадим праздничную атмосферу</p>
+                            </div>
+                        </div>
+                        <div class="booking-feature">
+                            <div class="feature-icon"><i class="fas fa-crown"></i></div>
+                            <div>
+                                <h3>VIP-залы</h3>
+                                <p>Эксклюзивные помещения с повышенным комфортом</p>
+                            </div>
+                        </div>
+                        <div class="booking-feature">
+                            <div class="feature-icon"><i class="fas fa-check-circle"></i></div>
+                            <div>
+                                <h3>Гарантия брони</h3>
+                                <p>Ваш зал будет закреплен за вами</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="booking-image">
+                        <img src="https://images.unsplash.com/photo-1464366400600-7168b5b0b404?w=400" onerror="this.src='image/booking-hall.jpg'">
+                    </div>
+                </div>
+                <div class="booking-stats">
+                    <div class="stat-item">
+                        <div class="stat-number">98%</div>
+                        <div>гостей рекомендуют нас</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">30+</div>
+                        <div>площадок</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">5 мин</div>
+                        <div>на бронирование</div>
+                    </div>
+                </div>
+                <div class="booking-cta">
+                    <button class="booking-cta-button" id="show-booking-modal-btn"><i class="fas fa-utensils"></i> Забронировать онлайн</button>
+                    <p style="margin-top: 15px;"><i class="fas fa-phone-alt"></i> Или позвоните: <strong>+7 (977) 459-25-28</strong></p>
+                </div>
+            </div>
+            <div class="booking-faq">
+                <h2>Часто задаваемые вопросы</h2>
+                <div class="faq-items">
+                    <div class="faq-item">
+                        <h3>Как забронировать?</h3>
+                        <p>Онлайн через форму или по телефону</p>
+                    </div>
+                    <div class="faq-item">
+                        <h3>Нужна предоплата?</h3>
+                        <p>Нет, бронирование бесплатно</p>
+                    </div>
+                    <div class="faq-item">
+                        <h3>Можно отменить?</h3>
+                        <p>Да, за 48 часов до мероприятия</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Контакты -->
+    <section id="contact" class="page">
+        <div class="contact-container">
+            <h1 class="contact-title">Наши контакты</h1>
+            <div class="contact-grid">
+                <div class="contact-card">
+                    <h2>Адрес</h2>
+                    <p>ул. Банкетная, 10, Москва</p>
+                    <p>Метро: Банкетная</p>
+                </div>
+                <div class="contact-card">
+                    <h2>Часы работы</h2>
+                    <p>Ежедневно: 9:00 - 23:00</p>
+                    <p>Бронирование: круглосуточно</p>
+                </div>
+                <div class="contact-card">
+                    <h2>Телефоны</h2>
+                    <p>+7 (977) 459-25-27</p>
+                    <p>Заказ залов: +7 (977) 459-25-28</p>
+                </div>
+                <div class="contact-card">
+                    <h2>Email</h2>
+                    <p>info@banketam.net</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Профиль -->
+    <section id="profile" class="page">
+        <div class="profile-container">
+            <div class="profile-sidebar">
+                <div class="profile-avatar"></div>
+                <div class="profile-info">
+                    <h3 id="profile-name"></h3>
+                    <p id="profile-email"></p>
+                    <p id="profile-role"></p>
+                    <button class="btn-primary" id="profile-logout" style="margin-top:20px;">Выйти</button>
+                </div>
+            </div>
+            <div class="profile-content">
+                <h2>Мои заявки на бронирование</h2>
+                <div id="profile-orders"></div>
+                <h2 style="margin-top:40px;">Мои отзывы</h2>
+                <div id="profile-reviews"></div>
+                <h2 style="margin-top:40px;">Мои бронирования</h2>
+                <div id="profile-bookings"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Админ панель -->
+    <section id="admin" class="page">
+        <div class="admin-panel">
+            <div class="admin-user-info">
+                <span id="admin-user-email"></span>
+                <button class="btn-primary" id="admin-logout-btn">Выйти</button>
+            </div>
+            <div class="admin-nav">
+                <button class="admin-nav-btn active" data-tab="stats">Статистика</button>
+                <button class="admin-nav-btn" data-tab="halls">Залы</button>
+                <button class="admin-nav-btn" data-tab="orders">Заявки</button>
+                <button class="admin-nav-btn" data-tab="bookings">Бронирования</button>
+                <button class="admin-nav-btn" data-tab="users">Пользователи</button>
+            </div>
+            <div class="admin-content">
+                <div class="admin-tab active" id="stats-tab">
+                    <h2>Статистика</h2>
+                    <div class="stats-grid">
+                        <div class="stat-card"><div class="stat-icon"><i class="fas fa-shopping-cart"></i></div><div><h3 id="total-orders">0</h3><p>Всего заявок</p></div></div>
+                        <div class="stat-card"><div class="stat-icon"><i class="fas fa-ruble-sign"></i></div><div><h3 id="total-revenue">0 ₽</h3><p>Выручка</p></div></div>
+                        <div class="stat-card"><div class="stat-icon"><i class="fas fa-building"></i></div><div><h3 id="total-products">0</h3><p>Площадок</p></div></div>
+                        <div class="stat-card"><div class="stat-icon"><i class="fas fa-clock"></i></div><div><h3 id="pending-orders">0</h3><p>Новых заявок</p></div></div>
+                        <div class="stat-card"><div class="stat-icon"><i class="fas fa-calendar-alt"></i></div><div><h3 id="today-bookings">0</h3><p>Броней сегодня</p></div></div>
+                    </div>
+                    <div class="recent-orders"><h3>Последние заявки</h3><div id="recent-orders"></div></div>
+                </div>
+                <div class="admin-tab" id="halls-tab">
+                    <div class="admin-header" style="display:flex; justify-content:space-between; margin-bottom:20px;">
+                        <h2>Управление залами</h2>
+                        <button class="btn-primary" id="add-product-btn">Добавить зал</button>
+                    </div>
+                    <div id="admin-products"></div>
+                </div>
+                <div class="admin-tab" id="orders-tab">
+                    <h2>Все заявки</h2>
+                    <select id="order-filter" style="margin-bottom:20px; padding:8px;">
+                        <option value="all">Все</option>
+                        <option value="new">Новые</option>
+                        <option value="processing">В обработке</option>
+                        <option value="completed">Банкет назначен</option>
+                        <option value="cancelled">Отклонена</option>
+                    </select>
+                    <div id="all-orders"></div>
+                </div>
+                <div class="admin-tab" id="bookings-tab">
+                    <h2>Бронирования</h2>
+                    <select id="booking-filter" style="margin-bottom:20px; padding:8px;">
+                        <option value="all">Все</option>
+                        <option value="today">Сегодня</option>
+                        <option value="tomorrow">Завтра</option>
+                        <option value="week">Неделя</option>
+                    </select>
+                    <div id="all-bookings"></div>
+                </div>
+                <div class="admin-tab" id="users-tab">
+                    <h2>Пользователи</h2>
+                    <div id="admin-users"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Вход / Регистрация -->
+    <section id="login" class="page">
+        <div class="auth-container">
+            <div class="auth-card">
+                <h2>Вход</h2>
+                <div id="login-form">
+                    <div class="form-group">
+                        <label>Email (логин)</label>
+                        <input type="email" id="login-email" placeholder="example@mail.ru">
+                    </div>
+                    <div class="form-group">
+                        <label>Пароль</label>
+                        <input type="password" id="login-password" placeholder="******">
+                    </div>
+                    <button class="btn-primary" id="login-btn" style="width:100%;">Войти</button>
+                    <div class="auth-switch">
+                        <p>Нет аккаунта? <a href="#" id="switch-to-register">Регистрация</a></p>
+                    </div>
+                </div>
+                <div id="register-form" style="display:none;">
+                    <div class="form-group">
+                        <label>Email (логин)*</label>
+                        <input type="email" id="register-email">
+                        <small class="error-message" id="email-error"></small>
+                    </div>
+                    <div class="form-group">
+                        <label>Пароль (мин. 8 символов)*</label>
+                        <input type="password" id="register-password">
+                        <small class="error-message" id="password-error"></small>
+                    </div>
+                    <div class="form-group">
+                        <label>ФИО*</label>
+                        <input type="text" id="register-name">
+                    </div>
+                    <div class="form-group">
+                        <label>Телефон*</label>
+                        <input type="tel" id="register-phone">
+                    </div>
+                    <button class="btn-primary" id="register-btn" style="width:100%;">Зарегистрироваться</button>
+                    <div class="auth-switch">
+                        <p>Уже есть аккаунт? <a href="#" id="switch-to-login">Войти</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Футер -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>Банкетам.Нет</h3>
+                <p>Бронирование банкетных залов с 2026 года</p>
+            </div>
+            <div class="footer-section">
+                <h3>Информация</h3>
+                <a href="#" data-page="about">О нас</a>
+                <a href="#" data-page="halls">Залы</a>
+                <a href="#" data-page="booking">Бронирование</a>
+            </div>
+            <div class="footer-section">
+                <h3>Контакты</h3>
+                <p>ул. Банкетная, 10, Москва</p>
+                <p>+7 (977) 459-25-27</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>©<span id="current-year">2026</span> "Банкетам.Нет"</p>
+        </div>
+    </footer>
+
+    <!-- Модальные окна -->
+    <div id="product-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Детали зала</h2>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="product-details">
+                    <img id="product-image" style="width:100%; border-radius:12px;">
+                    <div>
+                        <h3 id="product-name"></h3>
+                        <div class="price" id="product-price"></div>
+                        <p id="product-description"></p>
+                        <div class="quantity-controls">
+                            <button class="quantity-btn minus" id="quantity-minus">-</button>
+                            <span id="quantity-value" style="font-size:24px; min-width:50px; text-align:center;">1</span>
+                            <button class="quantity-btn plus" id="quantity-plus">+</button>
+                        </div>
+                        <button class="btn-primary" id="add-to-cart-btn" style="width:100%;">Забронировать</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="cart-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Корзина бронирований</h2>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="cart-items"></div>
+                <div class="cart-total">
+                    <span>Итого:</span>
+                    <span id="cart-total"></span>
+                </div>
+                <div class="checkout-buttons">
+                    <button class="clear-cart" id="clear-cart-btn" style="background:#e74c3c; color:white; padding:12px; border:none; border-radius:10px; cursor:pointer;">Очистить</button>
+                    <button class="checkout-btn" id="checkout-btn" style="background:linear-gradient(135deg,var(--accent-gold),var(--primary-accent)); color:white; padding:12px; border:none; border-radius:10px; cursor:pointer;">Оформить заявку</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="checkout-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Оформление заявки</h2>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="checkout-form">
+                    <div class="form-group">
+                        <label>ФИО</label>
+                        <input type="text" id="order-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Телефон</label>
+                        <input type="tel" id="order-phone" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Дата мероприятия (ДД.ММ.ГГГГ)</label>
+                        <input type="text" id="order-date" placeholder="01.01.2026" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Время начала</label>
+                        <input type="time" id="order-time">
+                    </div>
+                    <div class="form-group">
+                        <label>Количество гостей</label>
+                        <select id="order-guests">
+                            <option value="10">до 10</option>
+                            <option value="20">до 20</option>
+                            <option value="30">до 30</option>
+                            <option value="50">до 50</option>
+                            <option value="100">до 100</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Способ оплаты</label>
+                        <select id="payment-type">
+                            <option value="cash">Наличными</option>
+                            <option value="card">Безналичный перевод</option>
+                        </select>
+                    </div>
+                    <div class="order-summary">
+                        <div id="checkout-items"></div>
+                        <div class="order-total final"><strong>Итого:</strong> <span id="checkout-total"></span></div>
+                    </div>
+                    <div class="form-buttons">
+                        <button type="button" class="cancel-btn" id="cancel-checkout">Отмена</button>
+                        <button type="submit" class="submit-btn">Подтвердить заявку</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="booking-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Бронирование зала</h2>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="booking-form">
+                    <div class="form-group">
+                        <label>ФИО</label>
+                        <input type="text" id="booking-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Телефон</label>
+                        <input type="tel" id="booking-phone" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Дата (ДД.ММ.ГГГГ)</label>
+                        <input type="text" id="booking-date" placeholder="01.01.2026" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Время</label>
+                        <div id="time-slots" class="time-slots"></div>
+                    </div>
+                    <div class="form-group">
+                        <label>Гости</label>
+                        <select id="booking-guests">
+                            <option value="10">до 10</option>
+                            <option value="20">до 20</option>
+                            <option value="30">до 30</option>
+                            <option value="50">до 50</option>
+                            <option value="100">до 100</option>
+                        </select>
+                    </div>
+                    <div class="table-selection">
+                        <label>Выберите зал</label>
+                        <div id="tables-grid" class="tables-grid"></div>
+                    </div>
+                    <div class="form-buttons">
+                        <button type="button" class="cancel-btn" id="cancel-booking">Отмена</button>
+                        <button type="submit" class="submit-btn">Забронировать</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="product-admin-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modal-title">Добавить зал</h2>
+                <button class="modal-close" id="close-product-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="product-form">
+                    <div class="form-group">
+                        <label>Название зала</label>
+                        <input type="text" id="modal-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Цена аренды (₽/час)</label>
+                        <input type="number" id="modal-price" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Описание</label>
+                        <textarea id="modal-description"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Категория</label>
+                        <select id="modal-category">
+                            <option value="hall">Зал</option>
+                            <option value="restaurant">Ресторан</option>
+                            <option value="summer">Летняя веранда</option>
+                            <option value="winter">Закрытая веранда</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Изображение (URL)</label>
+                        <input type="text" id="modal-image" placeholder="https://...">
+                    </div>
+                    <div class="form-group">
+                        <label><input type="checkbox" id="modal-popular"> Популярное</label>
+                    </div>
+                    <div class="form-buttons">
+                        <button type="button" class="cancel-btn" id="cancel-product">Отмена</button>
+                        <button type="submit" class="submit-btn">Сохранить</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="order-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Заявка #<span id="modal-order-number"></span></h2>
+                <button class="modal-close" id="close-order-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p><strong>Клиент:</strong> <span id="modal-customer-name"></span></p>
+                <p><strong>Телефон:</strong> <span id="modal-customer-phone"></span></p>
+                <p><strong>Дата мероприятия:</strong> <span id="modal-event-date"></span></p>
+                <p><strong>Время:</strong> <span id="modal-event-time"></span></p>
+                <p><strong>Гости:</strong> <span id="modal-guests"></span></p>
+                <div id="modal-order-items"></div>
+                <div><strong>Итого:</strong> <span id="modal-order-total"></span></div>
+                <div class="form-group" style="margin-top:20px;">
+                    <label>Статус</label>
+                    <select id="order-status">
+                        <option value="new">Новая</option>
+                        <option value="processing">В обработке</option>
+                        <option value="completed">Банкет назначен</option>
+                        <option value="cancelled">Отклонена</option>
+                    </select>
+                </div>
+                <button class="btn-primary" id="save-order-status" style="margin-top:15px;">Сохранить</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="review-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Оставить отзыв</h2>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="review-form">
+                    <div class="form-group">
+                        <label>Ваша оценка</label>
+                        <select id="review-rating">
+                            <option value="5">5 - Отлично</option>
+                            <option value="4">4 - Хорошо</option>
+                            <option value="3">3 - Средне</option>
+                            <option value="2">2 - Плохо</option>
+                            <option value="1">1 - Ужасно</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Текст отзыва</label>
+                        <textarea id="review-text" rows="4" placeholder="Поделитесь впечатлениями..."></textarea>
+                    </div>
+                    <div class="form-buttons">
+                        <button type="button" class="cancel-btn" id="cancel-review">Отмена</button>
+                        <button type="submit" class="submit-btn">Отправить</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="confirmation-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="confirmation-title">Успешно!</h2>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="confirmation-message">
+                    <div class="confirmation-icon"><i class="fas fa-check-circle"></i></div>
+                    <p id="confirmation-text"></p>
+                    <button class="submit-btn" id="confirmation-ok-btn">Отлично!</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="notifications" id="notifications"></div>
+</body>
+</html>
